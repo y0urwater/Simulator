@@ -9,6 +9,19 @@ public class CameraController : MonoBehaviour
     public InputActionReference mouseDelta;
     public InputActionReference mouseScroll;
 
+    private Camera cam;
+    private bool isEditView = false;
+
+    private Vector3 prevPos;
+    private Quaternion prevRot;
+    private bool prevOrtho;
+    private float prevOrthoSize;
+    private float prevFov;
+    [SerializeField] private float editOrthoSize = 6.1f;
+    [SerializeField] private float editOrthoMin = 3f;
+    [SerializeField] private float editOrthoMax = 8f;
+    [SerializeField] private float editHeight = 10f;
+
     public static CameraController Instance { get; private set; }
 
     private float rotateSpeed = 0.5f;
@@ -49,6 +62,8 @@ public class CameraController : MonoBehaviour
             rightClick.action.performed += OnRotateButton;
             rightClick.action.canceled += OnRotateButton;
         }
+
+        cam = GetComponent<Camera>();
     }
 
     private void OnEnable()
@@ -65,6 +80,35 @@ public class CameraController : MonoBehaviour
         if (move != null) move.action.Disable();
         if (mouseScroll != null) mouseScroll.action.Disable();
         if (rightClick != null) rightClick.action.Disable();
+    }
+
+    public void EnterEditView()
+    {
+        if (isEditView)
+            return;
+        prevPos = transform.position;
+        prevRot = transform.rotation;
+        prevOrtho = cam.orthographic;
+        prevOrthoSize = cam.orthographicSize;
+            prevFov = cam.fieldOfView;
+        cam.orthographic = true;
+        cam.orthographicSize = editOrthoSize;
+        transform.position = new Vector3(0f, editHeight, 0f);
+        transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        isEditView = true;
+        isRotating = false;
+}
+    public void ExitEditView()
+    {
+        if (!isEditView)
+            return;
+        cam.orthographic = prevOrtho;
+        cam.orthographicSize = prevOrthoSize;
+        cam.fieldOfView = prevFov;
+        transform.position = prevPos;
+        transform.rotation = prevRot;
+        isEditView = false;
+        isRotating = false;
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -97,8 +141,40 @@ public class CameraController : MonoBehaviour
         }
     }
 
+    private void UpdateEditMove()
+    {
+        if (move == null || !move.action.enabled)
+            return;
+        float horizontalMove = moveInput.x * moveSpeed * Time.unscaledDeltaTime;
+        float verticalMove = moveInput.y * moveSpeed * Time.unscaledDeltaTime;
+        Vector3 targetPosition = transform.position + new Vector3(horizontalMove, 0f, verticalMove);
+        float clampedX = Mathf.Clamp(targetPosition.x, -Xmax, Xmax);
+        float clampedZ = Mathf.Clamp(targetPosition.z, -Zmax, Zmax);
+        transform.position = new Vector3(clampedX, transform.position.y, clampedZ);
+    }
+
+    private void UpdateEditZoom()
+    {
+        if (mouseScroll == null || !mouseScroll.action.enabled)
+            return;
+        Vector2 scrollValue = mouseScroll.action.ReadValue<Vector2>();
+        float zoomAmount = scrollValue.y * zoomSpeed * Time.unscaledDeltaTime;
+        cam.orthographicSize = Mathf.Clamp(
+            cam.orthographicSize - zoomAmount,
+            editOrthoMin,
+            editOrthoMax
+        );
+    }
+
     void Update()
     {
+        if (isEditView)
+        {
+            UpdateEditMove();
+            UpdateEditZoom();
+            return;
+        }
+
         if (isRotating)
         {
             lookInput = mouseDelta.action.ReadValue<Vector2>();

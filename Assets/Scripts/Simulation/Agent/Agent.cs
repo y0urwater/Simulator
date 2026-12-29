@@ -50,6 +50,20 @@ public class Agent : MonoBehaviour
     [SerializeField] private Color blockedColor;
     [SerializeField] private Color deadColor;
 
+    static readonly int InjuryLevelId = Shader.PropertyToID("_InjuryLevel");
+    static readonly int InjuryRimColorId = Shader.PropertyToID("_InjuryRimColor");
+    static readonly int FresnelPowerId = Shader.PropertyToID("_FresnelPower");
+    static readonly int EmissionStrengthId = Shader.PropertyToID("_EmissionStrength");
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    static readonly Color LowInjuryRimColor = new Color(1f, 0.95f, 0.12f, 1f);
+    static readonly Color MidInjuryRimColor = new Color(1f, 0.42f, 0.02f, 1f);
+    static readonly Color HighInjuryRimColor = new Color(1f, 0.02f, 0.02f, 1f);
+    const float LowInjuryFresnelPower = 6.5f;
+    const float HighInjuryFresnelPower = 1.05f;
+    const float LowInjuryEmissionStrength = 0.55f;
+    const float HighInjuryEmissionStrength = 1f;
+    MaterialPropertyBlock propertyBlock;
+
     public float InjuryLevel
     {
         get { return _injuryLevel; }
@@ -59,7 +73,9 @@ public class Agent : MonoBehaviour
             else if (value >= 1f) _injuryLevel = 1f;
             else
                 _injuryLevel = value;
-        }
+
+            ApplyInjuryLevel(_injuryLevel);
+        }        
     }
 
     public float ConfusionRate
@@ -95,7 +111,8 @@ public class Agent : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
 
         meshRenderer = GetComponent<MeshRenderer>();
-        originColor = meshRenderer.material.color;
+        propertyBlock = new MaterialPropertyBlock();
+        originColor = GetMaterialBaseColor();
         _myCollider = GetComponent<Collider>();
         _agentLayerMask = LayerMask.GetMask("Agent");
 
@@ -166,6 +183,56 @@ public class Agent : MonoBehaviour
         }
 
         CalculateSpeed();
+    }
+
+    void ApplyInjuryLevel(float injuryLevel)
+    {
+        if (meshRenderer == null)
+            return;
+
+        if (propertyBlock == null)
+            propertyBlock = new MaterialPropertyBlock();
+
+        float t = Mathf.Clamp01(injuryLevel);
+        meshRenderer.GetPropertyBlock(propertyBlock);
+        propertyBlock.SetFloat(InjuryLevelId, t);
+        propertyBlock.SetColor(InjuryRimColorId, GetInjuryRimColor(t));
+        propertyBlock.SetFloat(FresnelPowerId, Mathf.Lerp(LowInjuryFresnelPower, HighInjuryFresnelPower, t));
+        propertyBlock.SetFloat(EmissionStrengthId, Mathf.Lerp(LowInjuryEmissionStrength, HighInjuryEmissionStrength, t));
+        meshRenderer.SetPropertyBlock(propertyBlock);
+    }
+
+    static Color GetInjuryRimColor(float injuryLevel)
+    {
+        if (injuryLevel < 0.5f)
+            return Color.Lerp(LowInjuryRimColor, MidInjuryRimColor, injuryLevel * 2f);
+
+        return Color.Lerp(MidInjuryRimColor, HighInjuryRimColor, (injuryLevel - 0.5f) * 2f);
+    }
+
+    Color GetMaterialBaseColor()
+    {
+        if (meshRenderer == null)
+            return Color.gray;
+
+        Material material = meshRenderer.sharedMaterial;
+        if (material != null && material.HasProperty(BaseColorId))
+            return material.GetColor(BaseColorId);
+
+        return Color.gray;
+    }
+
+    void ApplyBaseColor(Color color)
+    {
+        if (meshRenderer == null)
+            return;
+
+        if (propertyBlock == null)
+            propertyBlock = new MaterialPropertyBlock();
+
+        meshRenderer.GetPropertyBlock(propertyBlock);
+        propertyBlock.SetColor(BaseColorId, color);
+        meshRenderer.SetPropertyBlock(propertyBlock);
     }
 
     public void UpdateLimitedExponentialRange(float ratio)
@@ -266,31 +333,25 @@ public class Agent : MonoBehaviour
 
     private void HandleSocialPanic()
     {
-        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, crowdDetectRange, _nearbyAgentColliders, _agentLayerMask);
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, crowdDetectRange,
+            _nearbyAgentColliders, _agentLayerMask);
         int fleeingCount = 0;
-
         for (int i = 0; i < hitCount; i++)
         {
             Collider otherCollider = _nearbyAgentColliders[i];
-
             if (otherCollider == _myCollider)
-            {
-                continue;
-            }
+                continue;            
 
             if (_agentFsmMap.TryGetValue(otherCollider, out AgentFSM otherFSM))
             {
-                if (otherFSM.currentState == AgentFSM.State.Evacuating || otherFSM.currentState == AgentFSM.State.Dead)
-                {
-                    fleeingCount++;
-                }
+                if (otherFSM.currentState == AgentFSM.State.Evacuating || 
+                    otherFSM.currentState == AgentFSM.State.Dead)                
+                    fleeingCount++;                
             }
-        }    
-        
-        if (fleeingCount > 0)
-        {
-            ConfusionRate += fleeingCount * panicIncreaseRate * Time.deltaTime;
         }
+
+        if (fleeingCount > 0)        
+            ConfusionRate += fleeingCount * panicIncreaseRate * Time.deltaTime;        
     }
 
     private void CheckEvacuation()
@@ -452,7 +513,7 @@ public class Agent : MonoBehaviour
 
         StopCoroutine(activeCoroutine);
         activeCoroutine = null;
-        meshRenderer.material.color = originColor;
+        ApplyBaseColor(originColor);
     }
 
     private void StartStateColorCoroutine()
@@ -518,7 +579,7 @@ public class Agent : MonoBehaviour
                     break;
             }
 
-            meshRenderer.material.color = color;
+            ApplyBaseColor(color);
 
             yield return new WaitForSecondsRealtime(0.2f);
         }
@@ -531,7 +592,7 @@ public class Agent : MonoBehaviour
         while (true)
         {
             color = GetInjuryColor(InjuryLevel);
-            meshRenderer.material.color = color;
+            ApplyBaseColor(color);
 
             if (color == Color.black) break;
 
@@ -546,7 +607,7 @@ public class Agent : MonoBehaviour
         while (true)
         {
             color = GetConfusionColor(ConfusionRate);
-            meshRenderer.material.color = color;            
+            ApplyBaseColor(color);            
 
             yield return new WaitForSecondsRealtime(0.2f);
         }

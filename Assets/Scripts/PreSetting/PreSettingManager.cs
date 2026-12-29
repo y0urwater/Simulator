@@ -22,6 +22,7 @@ public class PreSettingManager : MonoBehaviour
 
     private PreSettingUIManager preSettingUIManager;
     private ExitSettingMode exitSetting;
+    private MapGrid mapGrid;
     private ScreenController screenController;
     private string input = string.Empty;
 
@@ -118,7 +119,7 @@ public class PreSettingManager : MonoBehaviour
         }
 
         else
-            preSettingUIManager.SetNotice("¼³Á¤ °ªÀ» ´Ù½Ã È®ÀÎÇØÁÖ¼¼¿ä!");
+            preSettingUIManager.SetNotice("ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ È®ï¿½ï¿½ï¿½ï¿½ï¿½Ö¼ï¿½ï¿½ï¿½!");
     }
 
     private void AgentSetButtonClicked()
@@ -132,7 +133,7 @@ public class PreSettingManager : MonoBehaviour
         }
         else
         {
-            preSettingUIManager.SetNotice("¿Ã¹Ù¸¥ °ªÀ» ÀÔ·ÂÇØÁÖ¼¼¿ä!");
+            preSettingUIManager.SetNotice("ï¿½Ã¹Ù¸ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ô·ï¿½ï¿½ï¿½ï¿½Ö¼ï¿½ï¿½ï¿½!");
         }
     }
 
@@ -206,7 +207,9 @@ public class PreSettingManager : MonoBehaviour
     {
         screenController = FindAnyObjectByType<ScreenController>();
         preSettingUIManager = FindAnyObjectByType<PreSettingUIManager>();
-        exitSetting = FindAnyObjectByType<ExitSettingMode>(FindObjectsInactive.Include);        
+        exitSetting = FindAnyObjectByType<ExitSettingMode>(FindObjectsInactive.Include);
+        mapGrid = FindAnyObjectByType<MapGrid>();
+        mapGrid.Initialize();
         size.Add(max);
         size.Add(min);
         DataManager.Instance.SetPreData(PreSetData.Size, size);

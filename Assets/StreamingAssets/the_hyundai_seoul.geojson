@@ -1,0 +1,91 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-29T04:36:56Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/874639191",
+      "properties": {
+        "@id": "way/874639191",
+        "addr:city": "서울특별시",
+        "addr:district": "영등포구",
+        "addr:housenumber": "108",
+        "addr:postcode": "07335",
+        "addr:street": "여의대로",
+        "addr:subdistrict": "여의도동",
+        "brand": "더현대",
+        "brand:en": "The Hyundai",
+        "brand:ko": "더현대",
+        "brand:wikidata": "Q135417885",
+        "building": "retail",
+        "building:levels": "8",
+        "check_date": "2024-03-31",
+        "name": "더현대 서울",
+        "name:en": "THE HYUNDAI SEOUL",
+        "name:ja": "ザ現代ソウル",
+        "name:ko": "더현대 서울",
+        "opening_hours": "Mo-Th 10:30-20:00; Fr-Su 10:30-20:30",
+        "shop": "department_store",
+        "toilets": "yes",
+        "website": "http://thehyundaiseoul.com/"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              126.9274028,
+              37.5262864
+            ],
+            [
+              126.9285444,
+              37.5251019
+            ],
+            [
+              126.9286877,
+              37.5251888
+            ],
+            [
+              126.9287363,
+              37.5252182
+            ],
+            [
+              126.928976,
+              37.5253636
+            ],
+            [
+              126.929434,
+              37.5256412
+            ],
+            [
+              126.9282939,
+              37.5268241
+            ],
+            [
+              126.9280352,
+              37.5266672
+            ],
+            [
+              126.9280626,
+              37.5266389
+            ],
+            [
+              126.9276843,
+              37.5264096
+            ],
+            [
+              126.9276554,
+              37.5264396
+            ],
+            [
+              126.9274028,
+              37.5262864
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

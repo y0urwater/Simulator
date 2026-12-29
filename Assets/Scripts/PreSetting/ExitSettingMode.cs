@@ -35,10 +35,11 @@ public struct ExitInfo
 public class ExitSettingMode : MonoBehaviour
 {
     private PreSettingManager preSettingManager;
+    private MapGrid mapGrid;
 
     private Dictionary<int, WallObject> wallDictionary = new Dictionary<int, WallObject>();
 
-    [SerializeField] private List<ExitInfo> exitInfo = new List<ExitInfo>(); // DataManager·Î Àü´Þ
+    [SerializeField] private List<ExitInfo> exitInfo = new List<ExitInfo>(); // DataManagerï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 
     private List<bool> exitState = new List<bool>();
 
@@ -101,30 +102,20 @@ public class ExitSettingMode : MonoBehaviour
     public void CreateWall()
     {
         wallPool = FindAnyObjectByType<WallPool>();
-        size = DataManager.Instance.GetPreData<List<Vector2>>(PreSetData.Size);
-        wallPool.Create(CalculateSize());
+        mapGrid = FindAnyObjectByType<MapGrid>();
+        wallPool.Create(MapGrid.GridCount * MapGrid.GridCount);
 
-        Vector3 pos = new Vector3(size[0].x, 0, size[0].y);
-        Vector3 direction = new Vector3(-1, 0, 0);
-        Vector3 rotDir = Vector3.zero;
-        float angle = -90f;
-        Quaternion rotation = Quaternion.Euler(0, angle, 0);
-
-        for (int i = 0; i < 4; i++)
+        for (int x = 0; x < MapGrid.GridCount; x++)
         {
-            if (SetDirection(direction))
+            for (int z = 0; z < MapGrid.GridCount; z++)
             {
-                CreateSide(pos, horizontal * 10, direction, rotDir);
+                if (mapGrid.GetCellType(x, z) != CellType.Wall)
+                    continue;
+                WallObject wallObj = wallPool.Get();
+                wallObj.transform.position = mapGrid.GetCellCenter(x, z);
+                wallObj.transform.rotation = Quaternion.identity;
+                wallObj.transform.localScale = new Vector3(0.4f, 1f, 0.4f);
             }
-            else
-            {
-                CreateSide(pos, vertical * 10, direction, rotDir);
-            }
-
-            pos += direction * horizontal;
-            Vector3 newDir = rotation * direction;
-            rotDir += new Vector3(0, angle, 0);
-            direction = newDir;
         }
     }
 
@@ -306,11 +297,14 @@ public class ExitSettingMode : MonoBehaviour
     private void OnEnable()
     {
         save.onClick.AddListener(OnSaveClicked);
+        CameraController.Instance.EnterEditView();
     }
 
     private void OnDisable()
     {
         save.onClick.RemoveListener(OnSaveClicked);
+        if (CameraController.Instance != null)
+            CameraController.Instance.ExitEditView();
     }
 
     private void Awake()

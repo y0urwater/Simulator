@@ -35,7 +35,9 @@ public class ExitUI : MonoBehaviour
             state = isOpened[i];
             ExitControl ctrl = pool.Get();
             ctrl.Initialize(i, state);
-            ctrl.transform.SetParent(verticalLayoutGroup);
+            ctrl.transform.SetParent(verticalLayoutGroup, false);
+            ctrl.transform.localScale = Vector3.one;
+            ctrl.transform.localRotation = Quaternion.identity;
         }        
     }
 
@@ -57,7 +59,8 @@ public class ExitUI : MonoBehaviour
         {            
             Transform child = parent.GetChild(i);
                         
-            child.SetParent(pool.transform);
+            child.SetParent(pool.transform, false);
+            child.localScale = Vector3.one;
 
             ExitControl ctrl = child.GetComponent<ExitControl>();
             if (ctrl != null)

@@ -72,7 +72,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: f814dd60c7a9b6442b4545ed67ef49fe, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -196,12 +196,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 778847e339e97ec44ba56f206075a79e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Agent
+  arrived: 0
   _confusionRate: 0
   isIncidentOccurred: 0
+  isDetected: 0
+  growthIntensity: 2
   idleColor: {r: 0.7058824, g: 0.7058824, b: 0.7058824, a: 1}
   evacuatingColor: {r: 0, g: 1, b: 0, a: 1}
   blockedColor: {r: 1, g: 0.5019608, b: 0, a: 1}
   deadColor: {r: 0, g: 0, b: 0, a: 1}
+  exitInfo: []
+  preExitInfo: []
 --- !u!114 &1622517517530774007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -214,4 +219,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0df1272834a76b144bcd0f0cc970243a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AgentFSM
+  target: {x: 0, y: 0, z: 0}
   currentState: 0
