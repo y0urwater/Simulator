@@ -74,7 +74,7 @@ public class IncidentManager : MonoBehaviour
         if (floorRenderer != null)
             floorRenderers.Add(floorRenderer);
 
-        Renderer[] sceneRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+        Renderer[] sceneRenderers = FindObjectsByType<Renderer>();
         foreach (Renderer renderer in sceneRenderers)
         {
             if (renderer == null || floorRenderers.Contains(renderer))

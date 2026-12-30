@@ -2,13 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-using Cinemachine;
+
 
 namespace MirzaBeig.CinematicExplosionsFree
 {
     public class CustomImpulse : MonoBehaviour
     {
-        CinemachineImpulseSource source;
+        Unity.Cinemachine.CinemachineImpulseSource source;
 
         void Start()
         {
@@ -19,7 +19,7 @@ namespace MirzaBeig.CinematicExplosionsFree
         {
             if (!source)
             {
-                source = GetComponent<CinemachineImpulseSource>();
+                source = GetComponent<Unity.Cinemachine.CinemachineImpulseSource>();
             }
 
             source.GenerateImpulse();

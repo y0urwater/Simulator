@@ -37,8 +37,6 @@ public class Agent : MonoBehaviour
 
     private static Dictionary<Collider, AgentFSM> _agentFsmMap = new Dictionary<Collider, AgentFSM>();
 
-    private float stuckTimer = 0f;
-    private float stuckThreshold = 1.5f;
     private float evacuateThreshold;
 
     private MeshRenderer meshRenderer;
